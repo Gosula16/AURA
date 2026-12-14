@@ -74,7 +74,13 @@ export async function streamChat(sender: WebContents, input: ChatInput): Promise
       msgs.push({ role: 'user', content: userContent });
       const hostedEndpoint = c.provider === 'huggingface' ? 'https://router.huggingface.co/v1/chat/completions' : `${c.endpoint}/v1/chat/completions`;
       const response = await fetch(hostedEndpoint, { method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${keyValue}` }, body: JSON.stringify({ model: c.model, stream: true, messages: [{ role: 'system', content: system }, ...msgs] }) });
-      if (!response.ok || !response.body) throw new Error(`${c.provider === 'huggingface' ? 'Hugging Face' : 'OpenAI'} returned HTTP ${response.status}. Verify token, model/provider access, and billing.`);
+      if (!response.ok || !response.body) {
+        let detail = '';
+        try { const body = await response.json() as { error?: { message?: string } | string }; detail = typeof body.error === 'string' ? body.error : body.error?.message ?? ''; } catch { /* response may not be JSON */ }
+        if (c.provider === 'huggingface' && response.status === 401) throw new Error('Hugging Face rejected the token (401). Check that it is a valid, non-expired user token with permission to make Inference Provider calls, then save it again in Settings.');
+        if (c.provider === 'huggingface' && response.status === 402) throw new Error('Hugging Face requires available inference credits (402). Check your Hugging Face billing and credits, or choose a free local Ollama model. Hosted inference is not guaranteed to be free.');
+        throw new Error(`${c.provider === 'huggingface' ? 'Hugging Face' : 'OpenAI'} returned HTTP ${response.status}. ${detail || 'Check the model route, access, and billing.'}`);
+      }
       const reader = response.body.getReader(); const decoder = new TextDecoder(); let pending = ''; let answer = '';
       while (true) { const { value, done } = await reader.read(); if (done) break; pending += decoder.decode(value, { stream: true }); const lines = pending.split('\n'); pending = lines.pop() ?? ''; for (const line of lines) if (line.startsWith('data: ') && line !== 'data: [DONE]') { const data = JSON.parse(line.slice(6)) as { choices?: Array<{ delta?: { content?: string } }> }; const token = data.choices?.[0]?.delta?.content ?? ''; if (token) { answer += token; emit('token', token); } } }
       if (answer) await saveMessage({ sessionId: input.sessionId, role: 'assistant', content: answer });

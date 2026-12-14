@@ -27,6 +27,16 @@ To create a Windows setup file, run `npm run dist`. It writes `release/AURA-AI-S
 - API keys encrypted using Electron `safeStorage` on Windows
 - Separate cloud sharing consent before sending prompts, images, or captured audio to OpenAI
 
+## How AURA works
+
+1. Choose a provider and model in Settings. Ollama sends requests to the local Ollama service. OpenAI and Hugging Face send requests over the internet; hosted requests require cloud sharing and a saved provider token/key.
+2. Type a question and AURA sends it with recent session messages to the selected model. Replies stream into the conversation and are saved with the session in a local SQLite database.
+3. For visual context, press **Capture screen**, choose a window or display, then ask a question. Only that selected screenshot is attached to the next prompt.
+4. For live notes, explicitly start microphone or system audio. AURA records visible short chunks and sends them to OpenAI transcription; stop capture to end it. Transcript segments stay in the local session and can be used to draft notes.
+5. Use the floating window or `Ctrl+Space` to open it. Minimized mode shows whether capture is off or active.
+
+Hugging Face open-weight models may be free to download, but running them through hosted Inference Providers can cost money. Free-tier hosted GPU use is not guaranteed; check the model/provider route and your Hugging Face billing before sending prompts.
+
 Audio capture is off until explicitly started. System-audio capture is Windows-only and selects the primary display for its loopback source. AURA does not hide capture indicators or capture in the background.
 
 ## Configure OpenAI
