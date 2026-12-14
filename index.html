@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <title>AURA — Your intelligence workspace</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><span>AURA</span><small>AI</small></div>
+      <button class="new-chat" id="newChat"><span>＋</span> New session <kbd>Ctrl K</kbd></button>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Overview</button>
+      <button class="nav-item" data-view="knowledge"><span class="nav-icon">◫</span> Knowledge base <span class="soon">SOON</span></button>
+      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+      <div class="history-head"><span class="nav-label">RECENT SESSIONS</span><button id="clearHistory" title="Clear history">···</button></div>
+      <div class="session-list" id="sessionList"></div>
+      <div class="sidebar-bottom"><div class="local-status"><span class="status-dot"></span><div><b>Local workspace</b><small>Your data stays on this device</small></div></div><div class="profile"><div class="avatar">A</div><div><b>Personal workspace</b><small>Free plan</small></div><span class="profile-more">⌄</span></div></div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="topbar"><div class="crumb"><span>Workspace</span><span class="slash">/</span><b id="breadcrumb">Overview</b></div><div class="top-actions"><span class="privacy-pill"><span class="status-dot"></span> Private by default</span><button class="icon-button" id="settingsQuick" title="Settings">⚙</button></div></header>
+      <section class="content" id="content"></section>
+    </main>
+    <div class="toast" id="toast"></div>
+    <input id="screenFile" type="file" accept="image/*" hidden />
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
